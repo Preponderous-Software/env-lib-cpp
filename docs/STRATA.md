@@ -117,7 +117,9 @@ colour (the meadow's grass).
 ## In a browser
 
 Live at <https://env-lib-cpp.play.danielstephenson.dev>: every push to
-`master` deploys it to arcade through `browser.yml`.
+`master` deploys it to arcade through `browser.yml`. The page announces
+`picked-square`, `paused-world` and `switched-world` as `arcade:reached` events,
+each once a page load (`strata/test/milestones.cjs`); only arcade listens.
 
 The same `ViewerApp` builds with Emscripten against Strata's WebGL 2 backend
 (emsdk 6.0.11, Strata's pin). `strata/web/web_main.cpp` hands its frame to

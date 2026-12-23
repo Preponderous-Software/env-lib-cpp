@@ -124,6 +124,11 @@ if(ENVLIB_STRATA_BUILD_TESTS)
     target_link_libraries(envlib_strata_tests PRIVATE envlib_strata)
     envlib_strata_warnings(envlib_strata_tests)
     add_test(NAME envlib_strata_view COMMAND envlib_strata_tests "[view]")
+    # The browser page's arcade milestones (web/shell.html), run under Node.
+    find_program(ENVLIB_STRATA_NODE NAMES node nodejs)
+    if(ENVLIB_STRATA_NODE)
+        add_test(NAME envlib_strata_milestones COMMAND "${ENVLIB_STRATA_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/test/milestones.cjs")
+    endif()
     if(ENVLIB_STRATA_RENDER_TESTS)
         target_sources(envlib_strata_tests PRIVATE test/test_render.cpp)
         target_compile_definitions(envlib_strata_tests PRIVATE

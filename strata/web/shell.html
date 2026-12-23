@@ -115,10 +115,32 @@
     refresh();
     canvas.focus();
   }
+  // Arcade milestones: the real uses of the viewer, each announced once a page
+  // load. Nothing outside the arcade listens. (test/milestones.cjs runs this block.)
+  // BEGIN milestones
+  const announced = new Set();
+  function reached(id) {
+    try {
+      if (announced.has(id) || (window.StrataBench && StrataBench.requested)) return;  // ?bench drives itself
+      announced.add(id);
+      window.dispatchEvent(new CustomEvent('arcade:reached', { detail: id }));
+    } catch (e) {}
+  }
+  function milestones(s) {
+    if (s.pickX >= 0) reached('picked-square');
+    if (s.paused) reached('paused-world');
+  }
+  // A visitor's own press on a world button, not the remembered world reopening.
+  function worldPressed(pressed) {
+    if (!pressed) reached('switched-world');
+  }
+  // END milestones
+
   let lastPicked = '';
   function refresh() {
     if (!api) return;
     const s = JSON.parse(api.status());
+    milestones(s);
     statusEl.textContent = `${s.environment} ${s.grid}x${s.grid} · tick ${s.tick} · ${s.entities} entities · ` +
       (s.paused ? 'paused' : `running ${s.speed}x`);
     const pause = document.getElementById('pause');
@@ -191,7 +213,10 @@
       setInterval(refresh, 250);
     },
   };
-  document.querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => choose(Number(b.dataset.world))));
+  document.querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => {
+    if (api) worldPressed(b.getAttribute('aria-pressed') === 'true');
+    choose(Number(b.dataset.world));
+  }));
   document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => {
     if (api) { api.key(Number(b.dataset.key)); refresh(); }
     canvas.focus();
